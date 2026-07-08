@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Табло - QuizMaster{% endblock %}
+{% block body_class %}scoreboard-page{% endblock %}
+{% block head_extra %}
+  <meta http-equiv="refresh" content="5">
+{% endblock %}
+{% block nav %}
+  <a class="nav-link" href="/admin">Админ</a>
+{% endblock %}
+
+{% block content %}
+  <section class="scoreboard-header">
+    <div>
+      <p class="eyebrow">Своя игра</p>
+      <h1>Табло команд</h1>
+    </div>
+    <span class="updated-at">Обновлено {{ updated_at }}</span>
+  </section>
+
+  {% if teams %}
+    <ol class="scoreboard-list">
+      {% for team in teams %}
+        <li class="scoreboard-row {% if loop.index == 1 %}leader{% endif %}">
+          <span class="place">{{ loop.index }}</span>
+          <span class="team-title">{{ team.name }}</span>
+          <span class="team-score">{{ team.score }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <section class="empty-state">
+      <h2>Команды еще не добавлены</h2>
+    </section>
+  {% endif %}
+{% endblock %}

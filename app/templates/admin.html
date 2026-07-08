@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Админка - QuizMaster{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block nav %}
+  <a class="nav-link" href="/">Табло</a>
+  <form method="post" action="/admin/logout" class="logout-form">
+    <button type="submit" class="ghost-button">Выйти</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+  <section class="admin-header">
+    <div>
+      <p class="eyebrow">Панель ведущего</p>
+      <h1>Управление баллами</h1>
+    </div>
+    <span class="team-count">{{ teams|length }} команд</span>
+  </section>
+
+  <form class="create-team-form" method="post" action="/admin/teams">
+    <label for="team-name">Новая команда</label>
+    <input id="team-name" type="text" name="name" maxlength="80" placeholder="Название" required>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <div class="admin-layout">
+    <section class="teams-section">
+      {% if teams %}
+        <div class="table-wrap">
+          <table class="teams-table">
+            <thead>
+              <tr>
+                <th>Команда</th>
+                <th>Баллы</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for team in teams %}
+                <tr>
+                  <td>
+                    <span class="rank">{{ loop.index }}</span>
+                    <span class="admin-team-name">{{ team.name }}</span>
+                  </td>
+                  <td class="score-cell">{{ team.score }}</td>
+                  <td>
+                    <div class="action-grid">
+                      <form method="post" action="/admin/teams/{{ team.id }}/add">
+                        <input type="hidden" name="delta" value="100">
+                        <input type="hidden" name="reason" value="Верный ответ">
+                        <button type="submit" class="quick-button positive">+100</button>
+                      </form>
+                      <form method="post" action="/admin/teams/{{ team.id }}/add">
+                        <input type="hidden" name="delta" value="-100">
+                        <input type="hidden" name="reason" value="Штраф">
+                        <button type="submit" class="quick-button negative">-100</button>
+                      </form>
+                      <form class="inline-score-form" method="post" action="/admin/teams/{{ team.id }}/add">
+                        <input type="number" name="delta" placeholder="+/-" required>
+                        <input type="text" name="reason" placeholder="Причина">
+                        <button type="submit">Изменить</button>
+                      </form>
+                      <form class="set-score-form" method="post" action="/admin/teams/{{ team.id }}/set">
+                        <input type="number" name="score" value="{{ team.score }}" required>
+                        <button type="submit">Выставить</button>
+                      </form>
+                      <form method="post" action="/admin/teams/{{ team.id }}/delete" onsubmit="return confirm('Удалить команду?')">
+                        <button type="submit" class="danger-button">Удалить</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form class="reset-form" method="post" action="/admin/reset-scores" onsubmit="return confirm('Сбросить баллы всех команд?')">
+          <button type="submit" class="danger-button">Сбросить баллы</button>
+        </form>
+      {% else %}
+        <section class="empty-state">
+          <h2>Добавьте первую команду</h2>
+        </section>
+      {% endif %}
+    </section>
+
+    <aside class="history-section">
+      <h2>История</h2>
+      {% if events %}
+        <ul class="event-list">
+          {% for event in events %}
+            <li>
+              <span class="event-team">{{ event.team_name }}</span>
+              <span class="event-delta {% if event.delta > 0 %}positive-text{% elif event.delta < 0 %}negative-text{% endif %}">
+                {% if event.delta > 0 %}+{% endif %}{{ event.delta }}
+              </span>
+              {% if event.reason %}
+                <span class="event-reason">{{ event.reason }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Пока пусто</p>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}
