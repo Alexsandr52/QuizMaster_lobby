@@ -7,7 +7,7 @@ from typing import Iterator
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, Form, HTTPException, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -17,6 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = Path(os.getenv("DATABASE_PATH", BASE_DIR / "data" / "quizmaster.sqlite3"))
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "quizmaster-local-session-secret")
+FAVICON_PATH = BASE_DIR / "app" / "static" / "favicon.svg"
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 
@@ -205,6 +206,11 @@ app.add_middleware(
     https_only=False,
 )
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(FAVICON_PATH, media_type="image/svg+xml")
 
 
 @app.get("/", response_class=HTMLResponse)
