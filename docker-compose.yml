@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      SESSION_SECRET: ${SESSION_SECRET:-quizmaster-local-session-secret}
+      DATABASE_PATH: /data/quizmaster.sqlite3
+    volumes:
+      - quizmaster_data:/data
+    restart: unless-stopped
+
+volumes:
+  quizmaster_data:
